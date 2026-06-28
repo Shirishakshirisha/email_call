@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html
+  lang="en"
+  th:replace="~{base :: parent(~{::#content},~{::title},~{::script})}"
+>
+  <head>
+    <title>All Your Contacts</title>
+  </head>
+  <body>
+    <div id="content">
+      <!-- sidebar -->
+
+      <!-- user is logged in : sidebar -->
+
+      <div th:if="${loggedInUser}">
+        <div data-th-replace="~{user/sidebar :: sidebar}"></div>
+      </div>
+
+      <div class="sm:pl-64 pt-20">
+        <div class="">
+          <h1 class="text-5xl text-center">All Your Contacts</h1>
+          <p class="text-center">List of all contacts...</p>
+
+          <div class="contacts_container p-5">
+            <div
+              class="flex md:flex-row flex-col items-center px-4 justify-between bg-white dark:bg-gray-900"
+            >
+              <form
+                data-th-object="${contactSearchForm}"
+                action=""
+                data-th-action="@{'/user/contacts/search'}"
+              >
+                <div
+                  class="flex space-x-3 p-5 items-center justify-start flex-column flex-wrap md:flex-row space-y-4 md:space-y-0 pb-4"
+                >
+                  <!-- select box   -->
+
+                  <div>
+                    <select
+                      data-th-field="*{field}"
+                      id="countries_disabled"
+                      class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                    >
+                      <option selected value="">Select Field</option>
+                      <option value="name">Name</option>
+                      <option value="phone">Phone</option>
+                      <option value="email">Email</option>
+                    </select>
+                  </div>
+                  <label for="table-search" class="sr-only">Search</label>
+                  <div class="relative">
+                    <div
+                      class="absolute inset-y-0 rtl:inset-r-0 start-0 flex items-center ps-3 pointer-events-none"
+                    >
+                      <svg
+                        class="w-4 h-4 text-gray-500 dark:text-gray-400"
+                        aria-hidden="true"
+                        xmlns="http://www.w3.org/2000/svg"
+                        fill="none"
+                        viewBox="0 0 20 20"
+                      >
+                        <path
+                          stroke="currentColor"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="m19 19-4-4m0-7A7 7 0 1 1 1 8a7 7 0 0 1 14 0Z"
+                        />
+                      </svg>
+                    </div>
+                    <input
+                      data-th-field="*{value}"
+                      type="text"
+                      id="table-search-users"
+                      class="block p-2 ps-10 text-sm text-gray-900 border border-gray-300 rounded-lg w-80 bg-gray-50 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                      placeholder="Search for users"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    class="px-3 py-2 bg-gray-800 text-white rounded"
+                  >
+                    Search
+                  </button>
+                </div>
+              </form>
+
+              <div>
+                <button
+                  type="button"
+                  onclick="exportData()"
+                  class="px-3 py-2 bg-green-800 text-white rounded"
+                >
+                  Export
+                </button>
+              </div>
+            </div>
+            <div class="relative overflow-x-auto shadow-md sm:rounded-lg">
+              <div data-th-replace="~{message :: messagebox}"></div>
+
+              <table
+                id="contact-table"
+                data-th-if="${pageContact.totalElements>0}"
+                class="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400"
+              >
+                <thead
+                  class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400"
+                >
+                  <tr>
+                    <th scope="col" class="px-6 py-3">Name</th>
+                    <th scope="col" class="px-6 py-3">Phone</th>
+                    <th scope="col" class="px-6 py-3">Links</th>
+                    <th scope="col" class="px-6 py-3">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr
+                    data-th-object="${c}"
+                    data-th-each="c  : ${pageContact.getContent()}"
+                    class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600"
+                  >
+                    <th
+                      scope="row"
+                      class="flex items-center px-6 py-4 text-gray-900 whitespace-nowrap dark:text-white"
+                    >
+                      <img
+                        onerror="this.src='https://static-00.iconduck.com/assets.00/profile-default-icon-2048x2045-u3j7s5nj.png'"
+                        class="w-10 h-10 rounded-full"
+                        data-th-src="@{*{picture}}"
+                        src="/docs/images/people/profile-picture-1.jpg"
+                        alt="Jese image"
+                      />
+                      <div class="ps-3">
+                        <div
+                          class="text-base font-semibold"
+                          data-th-text="*{name}"
+                        >
+                          Neil Sims
+                        </div>
+                        <div
+                          class="font-normal text-gray-500"
+                          data-th-text="*{email}"
+                        >
+                          neil.sims@flowbite.com
+                        </div>
+                      </div>
+                    </th>
+                    <td class="px-6 py-4">
+                      <i class="fa-solid fa-phone w-4 h-4"></i>
+                      <span data-th-text="*{phoneNumber}"></span>
+                    </td>
+                    <td class="px-6 py-4">
+                      <div class="flex items-center">
+                        <div
+                          data-th-if="*{favorite}"
+                          class="h-2.5 w-2.5 rounded-full bg-green-500 me-2"
+                        ></div>
+
+                        <a data-th-href="@{*{websiteLink}}" target="_blank"
+                          ><i class="fa-solid w-6 h-6 fa-link"></i
+                        ></a>
+
+                        <a data-th-href="@{*{linkedInLink}}" target="_blank">
+                          <i class="fa-brands w-6 h-6 fa-linkedin"></i>
+                        </a>
+                      </div>
+                    </td>
+                    <td class="px-6 py-4">
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <!-- delete contact -->
+                        <button th:onclick="deleteContact([[${c.id}]])">
+                          <i class="fa-solid w-6 h-6 fa-trash"></i>
+                        </button>
+                        <!-- update contact -->
+                        <a data-th-href="@{'/user/contacts/view/'+*{id}}">
+                          <i class="fa-solid w-6 h-6 fa-pen"></i
+                        ></a>
+                        <!-- view contact -->
+                        <button th:onclick="loadContactdata([[${c.id}]])">
+                          <i class="fa-solid fa-eye"></i>
+                        </button>
+                        <!-- browser call -->
+                        <button
+                          type="button"
+                          title="Browser Call"
+                          th:onclick="openBrowserCallModal([[${c.phoneNumber}]])"
+                          class="p-2 rounded-lg bg-green-100 text-green-700 hover:bg-green-200 dark:bg-green-900 dark:text-green-300 dark:hover:bg-green-800 transition"
+                        >
+                          <i class="fa-solid fa-phone"></i>
+                        </button>
+                        <!-- send direct email -->
+                        <button
+                          type="button"
+                          title="Send Direct Email"
+                          th:onclick="openSendEmailModal([[${c.email}]])"
+                          class="p-2 rounded-lg bg-blue-100 text-blue-700 hover:bg-blue-200 dark:bg-blue-900 dark:text-blue-300 dark:hover:bg-blue-800 transition"
+                        >
+                          <i class="fa-solid fa-envelope"></i>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <!-- pagination component  -->
+              <div
+                data-th-if="${pageContact.totalElements>0}"
+                class="pagination_container bg-white dark:bg-gray-800 p-5 text-center"
+              >
+                <nav aria-label="Page navigation example">
+                  <ul class="inline-flex -space-x-px text-base h-10">
+                    <li data-th-unless="${pageContact.first}">
+                      <a
+                        data-th-href="@{'/user/contacts?size='+${pageSize}+'&page=' + ${pageContact.number-1}}"
+                        href="#"
+                        class="flex items-center justify-center px-4 h-10 ms-0 leading-tight text-gray-500 bg-white border border-e-0 border-gray-300 rounded-s-lg hover:bg-gray-100 hover:text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white"
+                        >Previous</a
+                      >
+                    </li>
+                    <li
+                      data-th-each="index :  ${#numbers.sequence(0,pageContact.totalPages-1)}"
+                    >
+                      <a
+                        data-th-href="@{'/user/contacts?size='+${pageSize}+'&page='+${index}}"
+                        href="#"
+                        data-th-classappend="${index==pageContact.number? 'bg-blue-50  dark:bg-gray-600' : 'bg-white dark:bg-gray-800'}"
+                        class="flex items-center justify-center px-4 h-10 leading-tight text-gray-500 border border-gray-300 hover:bg-gray-100 hover:text-gray-700 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white"
+                      >
+                        <span data-th-text="${index+1}"></span>
+                      </a>
+                    </li>
+
+                    <li data-th-unless="${pageContact.last}">
+                      <a
+                        data-th-href="@{'/user/contacts?size='+${pageSize}+'&page=' + ${pageContact.number+1}}"
+                        href="#"
+                        class="flex items-center justify-center px-4 h-10 leading-tight text-gray-500 bg-white border border-gray-300 rounded-e-lg hover:bg-gray-100 hover:text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white"
+                        >Next</a
+                      >
+                    </li>
+                  </ul>
+                </nav>
+              </div>
+              <h1
+                class="text-5xl text-center dark:bg-gray-800 dark:text-white bg-white p-4"
+                data-th-if="${pageContact.totalElements<=0}"
+              >
+                No result found
+              </h1>
+            </div>
+          </div>
+        </div>
+        <div data-th-replace="~{ user/contact_modals :: contact}"></div>
+
+        <!-- Send Email Modal -->
+        <div
+          id="send_email_modal"
+          class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50"
+        >
+          <div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl w-full max-w-lg mx-4">
+            <div class="flex justify-between items-center p-4 border-b dark:border-gray-700">
+              <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Send Direct Email</h3>
+              <button
+                type="button"
+                id="close_send_email_modal_btn"
+                class="text-gray-400 hover:text-gray-600 dark:hover:text-white text-2xl leading-none"
+              >
+                &times;
+              </button>
+            </div>
+            <form id="send_email_form" class="p-4 space-y-4">
+              <div>
+                <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">To</label>
+                <input
+                  id="send_email_to"
+                  type="email"
+                  readonly
+                  class="bg-gray-100 border border-gray-300 text-gray-900 text-sm rounded-lg block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                />
+              </div>
+              <div>
+                <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Subject</label>
+                <input
+                  id="send_email_subject"
+                  type="text"
+                  required
+                  class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                  placeholder="Email subject"
+                />
+              </div>
+              <div>
+                <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Message</label>
+                <textarea
+                  id="send_email_body"
+                  rows="5"
+                  required
+                  class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                  placeholder="Write your message..."
+                ></textarea>
+              </div>
+              <p id="send_email_status" class="text-sm hidden"></p>
+              <div class="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  id="cancel_send_email_btn"
+                  class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-200 rounded-lg hover:bg-gray-300"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  id="submit_send_email_btn"
+                  class="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700"
+                >
+                  Send
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Browser Call Modal -->
+        <div
+          id="browser_call_modal"
+          class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50"
+        >
+          <div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl w-full max-w-md mx-4">
+            <div class="flex justify-between items-center p-4 border-b dark:border-gray-700">
+              <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Browser Call</h3>
+              <button
+                type="button"
+                id="close_browser_call_modal_btn"
+                class="text-gray-400 hover:text-gray-600 dark:hover:text-white text-2xl leading-none"
+              >
+                &times;
+              </button>
+            </div>
+            <div class="p-4 space-y-4">
+              <p class="text-sm text-gray-600 dark:text-gray-300">
+                Calling
+                <span id="browser_call_number" class="font-semibold"></span>
+              </p>
+              <p id="browser_call_status" class="text-sm text-gray-500">Ready to connect.</p>
+              <div class="flex justify-end gap-2">
+                <button
+                  type="button"
+                  id="cancel_browser_call_btn"
+                  class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-200 rounded-lg hover:bg-gray-300"
+                >
+                  Close
+                </button>
+                <button
+                  type="button"
+                  id="start_browser_call_btn"
+                  class="px-4 py-2 text-sm font-medium text-white bg-green-600 rounded-lg hover:bg-green-700"
+                >
+                  Start Call
+                </button>
+                <button
+                  type="button"
+                  id="hangup_browser_call_btn"
+                  class="hidden px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700"
+                >
+                  Hang Up
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@linways/table-to-excel@1.0.4/dist/tableToExcel.min.js"></script>
+    <script src="https://sdk.twilio.com/js/client/releases/1.14.0/twilio.min.js"></script>
+    <script data-th-src="@{'/js/contacts.js'}"></script>
+    <script>
+      function exportData() {
+        TableToExcel.convert(document.getElementById("contact-table"), {
+          name: "contacts.xlsx",
+          sheet: {
+            name: "Sheet 1",
+          },
+        });
+      }
+
+      let activeContactPhone = "";
+      let twilioDevice = null;
+      let activeConnection = null;
+
+      const sendEmailModal = document.getElementById("send_email_modal");
+      const browserCallModal = document.getElementById("browser_call_modal");
+      const sendEmailStatus = document.getElementById("send_email_status");
+      const browserCallStatus = document.getElementById("browser_call_status");
+
+      function openSendEmailModal(email) {
+        document.getElementById("send_email_to").value = email;
+        document.getElementById("send_email_subject").value = "";
+        document.getElementById("send_email_body").value = "";
+        sendEmailStatus.classList.add("hidden");
+        sendEmailModal.classList.remove("hidden");
+      }
+
+      function openBrowserCallModal(phoneNumber) {
+        activeContactPhone = phoneNumber;
+        document.getElementById("browser_call_number").textContent = phoneNumber;
+        browserCallStatus.textContent = "Fetching voice token...";
+        document.getElementById("start_browser_call_btn").classList.remove("hidden");
+        document.getElementById("hangup_browser_call_btn").classList.add("hidden");
+        browserCallModal.classList.remove("hidden");
+        initializeTwilioDevice();
+      }
+
+      document.getElementById("close_send_email_modal_btn").addEventListener("click", () => {
+        sendEmailModal.classList.add("hidden");
+      });
+
+      document.getElementById("cancel_send_email_btn").addEventListener("click", () => {
+        sendEmailModal.classList.add("hidden");
+      });
+
+      document.getElementById("send_email_form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const payload = {
+          to: document.getElementById("send_email_to").value,
+          subject: document.getElementById("send_email_subject").value,
+          body: document.getElementById("send_email_body").value,
+        };
+
+        sendEmailStatus.textContent = "Sending email...";
+        sendEmailStatus.className = "text-sm text-blue-600";
+        sendEmailStatus.classList.remove("hidden");
+
+        try {
+          const response = await fetch("/api/email/send", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+
+          const result = await response.json();
+          if (response.ok) {
+            sendEmailStatus.textContent = result.message || "Email sent successfully.";
+            sendEmailStatus.className = "text-sm text-green-600";
+          } else {
+            sendEmailStatus.textContent = result.message || "Failed to send email.";
+            sendEmailStatus.className = "text-sm text-red-600";
+          }
+        } catch (error) {
+          sendEmailStatus.textContent = "Network error while sending email.";
+          sendEmailStatus.className = "text-sm text-red-600";
+        }
+      });
+
+      document.getElementById("close_browser_call_modal_btn").addEventListener("click", closeBrowserCallModal);
+      document.getElementById("cancel_browser_call_btn").addEventListener("click", closeBrowserCallModal);
+
+      document.getElementById("start_browser_call_btn").addEventListener("click", () => {
+        if (!twilioDevice) {
+          browserCallStatus.textContent = "Dialer not ready. Please wait or reopen the modal.";
+          return;
+        }
+
+        browserCallStatus.textContent = "Connecting call...";
+        activeConnection = twilioDevice.connect({ To: activeContactPhone });
+        document.getElementById("start_browser_call_btn").classList.add("hidden");
+        document.getElementById("hangup_browser_call_btn").classList.remove("hidden");
+      });
+
+      document.getElementById("hangup_browser_call_btn").addEventListener("click", () => {
+        if (activeConnection) {
+          activeConnection.disconnect();
+          activeConnection = null;
+        }
+        document.getElementById("start_browser_call_btn").classList.remove("hidden");
+        document.getElementById("hangup_browser_call_btn").classList.add("hidden");
+        browserCallStatus.textContent = "Call ended.";
+      });
+
+      async function initializeTwilioDevice() {
+        try {
+          const response = await fetch("/api/voice/token", { method: "POST" });
+          const data = await response.json();
+
+          if (!response.ok || !data.token) {
+            browserCallStatus.textContent = "Unable to fetch voice token.";
+            return;
+          }
+
+          if (twilioDevice) {
+            twilioDevice.destroy();
+          }
+
+          twilioDevice = new Twilio.Device(data.token, { debug: false });
+
+          twilioDevice.on("ready", () => {
+            browserCallStatus.textContent = "Dialer ready. Click Start Call.";
+          });
+
+          twilioDevice.on("connect", () => {
+            browserCallStatus.textContent = "Call connected.";
+          });
+
+          twilioDevice.on("disconnect", () => {
+            browserCallStatus.textContent = "Call disconnected.";
+            document.getElementById("start_browser_call_btn").classList.remove("hidden");
+            document.getElementById("hangup_browser_call_btn").classList.add("hidden");
+            activeConnection = null;
+          });
+
+          twilioDevice.on("error", (error) => {
+            browserCallStatus.textContent = "Call error: " + error.message;
+          });
+        } catch (error) {
+          browserCallStatus.textContent = "Failed to initialize browser dialer.";
+        }
+      }
+
+      function closeBrowserCallModal() {
+        if (activeConnection) {
+          activeConnection.disconnect();
+          activeConnection = null;
+        }
+        browserCallModal.classList.add("hidden");
+      }
+    </script>
+  </body>
+</html>

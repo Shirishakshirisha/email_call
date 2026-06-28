@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html
+  lang="en"
+  th:replace="~{base :: parent(~{::#content},~{::title},~{::script})}"
+>
+  <head>
+    <title>Edit Profile | SCM</title>
+  </head>
+  <body>
+    <div id="content">
+      <div th:if="${loggedInUser}">
+        <div data-th-replace="~{user/sidebar :: sidebar}"></div>
+      </div>
+
+      <div class="sm:pl-64 pt-20" style="height: 1000px">
+        <div class="flex items-center justify-center md:pt-16 flex-col">
+          <div
+            class="block p-6 bg-white border border-gray-200 rounded-lg shadow hover:bg-gray-100 dark:bg-gray-800 dark:border-gray-700 dark:hover:bg-gray-700 max-w-2xl w-full"
+          >
+            <div data-th-replace="message::messagebox"></div>
+
+            <h1 class="text-2xl font-semibold mb-2">Edit Profile</h1>
+            <p class="text-gray-500 mb-6">Update your profile details and picture.</p>
+
+            <form
+              data-th-action="@{'/user/profile/edit'}"
+              method="post"
+              enctype="multipart/form-data"
+              data-th-object="${userProfileForm}"
+            >
+              <div class="mb-3">
+                <label
+                  for="name"
+                  class="block mb-2 text-sm font-medium text-gray-900 dark:text-white"
+                  >Name</label
+                >
+                <input
+                  type="text"
+                  id="name"
+                  data-th-field="*{name}"
+                  class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                  required
+                />
+                <p
+                  data-th-if="${#fields.hasErrors('name')}"
+                  data-th-errors="*{name}"
+                  class="text-red-600 px-1 py-2"
+                ></p>
+              </div>
+
+              <div class="mb-3">
+                <label
+                  for="phone"
+                  class="block mb-2 text-sm font-medium text-gray-900 dark:text-white"
+                  >Contact Number</label
+                >
+                <input
+                  data-th-field="*{phoneNumber}"
+                  type="text"
+                  id="phone"
+                  class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                />
+                <p
+                  data-th-if="${#fields.hasErrors('phoneNumber')}"
+                  data-th-errors="*{phoneNumber}"
+                  class="text-red-600 px-1 py-2"
+                ></p>
+              </div>
+
+              <div class="mb-3">
+                <label
+                  for="about"
+                  class="block mb-2 text-sm font-medium text-gray-900 dark:text-white"
+                  >About</label
+                >
+                <textarea
+                  data-th-field="*{about}"
+                  id="about"
+                  rows="5"
+                  class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                ></textarea>
+                <p
+                  data-th-if="${#fields.hasErrors('about')}"
+                  data-th-errors="*{about}"
+                  class="text-red-600 px-1 py-2"
+                ></p>
+              </div>
+
+              <div class="mb-3">
+                <label
+                  for="profile_image_input"
+                  class="block mb-2 text-sm font-medium text-gray-900 dark:text-white"
+                  >Profile Picture</label
+                >
+                <input
+                  id="profile_image_input"
+                  data-th-field="*{profileImage}"
+                  type="file"
+                  accept="image/*"
+                  class="block w-full mb-2 text-xs text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600"
+                />
+                <p
+                  data-th-if="${#fields.hasErrors('profileImage')}"
+                  data-th-errors="*{profileImage}"
+                  class="text-red-600 px-1 py-2"
+                ></p>
+                <img
+                  id="profile_image_preview"
+                  class="max-h-40 mx-auto rounded-full shadow m-3 object-cover"
+                  data-th-src="${currentProfilePic}"
+                  th:onerror="this.onerror=null; this.src='https://static-00.iconduck.com/assets.00/profile-default-icon-2048x2045-u3j7s5nj.png'"
+                  src="/images/telephone.png"
+                  alt="Profile preview"
+                />
+              </div>
+
+              <div class="flex justify-center space-x-3 mt-6">
+                <button
+                  type="submit"
+                  class="px-4 py-2 rounded bg-blue-700 hover:bg-blue-800 text-white"
+                >
+                  Save Changes
+                </button>
+                <a
+                  data-th-href="@{'/user/profile'}"
+                  class="px-4 py-2 rounded bg-gray-600 hover:bg-gray-700 text-white"
+                >
+                  Cancel
+                </a>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      document
+        .querySelector("#profile_image_input")
+        .addEventListener("change", function (event) {
+          const file = event.target.files[0];
+          if (!file) {
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = function () {
+            document
+              .querySelector("#profile_image_preview")
+              .setAttribute("src", reader.result);
+          };
+          reader.readAsDataURL(file);
+        });
+    </script>
+  </body>
+</html>

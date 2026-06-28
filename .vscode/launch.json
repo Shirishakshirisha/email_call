@@ -1,0 +1,13 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Run SCM 2.0 (Application)",
+            "request": "launch",
+            "mainClass": "com.scm.Application",
+            "projectName": "scm2.0",
+            "envFile": "${workspaceFolder}/.env"
+        }
+    ]
+}

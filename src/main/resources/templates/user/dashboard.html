@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html
+  lang="en"
+  th:replace="~{base :: parent(~{::#content},~{::title},~{::script})}"
+>
+  <head>
+    <title data-th-text="${loggedInUser.name}+' |  Dashboard'">
+      Profile Page
+    </title>
+  </head>
+  <body>
+    <div id="content">
+      <!-- sidebar -->
+
+      <!-- user is logged in : sidebar -->
+
+      <div th:if="${loggedInUser}">
+        <div data-th-replace="~{user/sidebar :: sidebar}"></div>
+      </div>
+
+      <div class="sm:pl-64 pt-20 px-6 pb-10">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+          <!-- Main dashboard content -->
+          <div class="lg:col-span-2 flex flex-col items-start">
+            <h1 class="text-5xl">Welcome to Dashbaord page</h1>
+            <p class="mt-3 text-gray-600 dark:text-gray-400">
+              Lorem ipsum dolor sit amet consectetur adipisicing elit.
+              Consequatur, ratione!
+            </p>
+          </div>
+
+          <!-- Birthday side-card widget -->
+          <aside class="lg:col-span-1">
+            <div
+              class="p-5 rounded-xl shadow-md border border-purple-200 bg-gradient-to-br from-purple-50 to-pink-50 dark:from-gray-800 dark:to-gray-900 dark:border-purple-800"
+            >
+              <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-4">
+                🎉 Upcoming Birthdays This Week
+              </h3>
+
+              <ul
+                th:if="${upcomingBirthdays != null and !upcomingBirthdays.isEmpty()}"
+                class="space-y-3"
+              >
+                <li
+                  th:each="contact : ${upcomingBirthdays}"
+                  class="flex justify-between items-center p-3 bg-white dark:bg-gray-700 rounded-lg border border-purple-100 dark:border-gray-600 shadow-sm"
+                >
+                  <span class="font-medium text-gray-900 dark:text-white" th:text="${contact.name}">
+                    Contact Name
+                  </span>
+                  <span
+                    class="text-sm font-semibold text-purple-700 dark:text-purple-300"
+                    th:text="${#temporals.format(contact.birthday, 'MMM d')}"
+                  >
+                    Jan 1
+                  </span>
+                </li>
+              </ul>
+
+              <p
+                th:unless="${upcomingBirthdays != null and !upcomingBirthdays.isEmpty()}"
+                class="text-sm text-gray-600 dark:text-gray-400 italic"
+              >
+                No birthdays this week!
+              </p>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      console.log("this is profile page");
+    </script>
+  </body>
+</html>
